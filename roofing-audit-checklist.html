@@ -258,8 +258,8 @@
         </ul>
 
         <div class="form-card" id="get" style="margin-top:26px">
-          <h2>🔒 Unlock the full checklist</h2>
-          <p>The checklist below is locked — you can see the 10 titles, but the step-by-step checks stay hidden until you pop your details in. Do that and it opens instantly on this page, ready to work through and download. Your details go straight to my inbox so I can follow up.</p>
+          <h2 id="formCardTitle">🔒 Unlock the full checklist</h2>
+          <p id="formCardIntro">The checklist below is locked — you can see the 10 titles, but the step-by-step checks stay hidden until you pop your details in. Do that and it opens instantly on this page, ready to work through and download — and it stays unlocked on this device, so you never have to enter your email again. Your details go straight to my inbox so I can follow up.</p>
           <form class="form" id="leadForm" novalidate>
             <div class="field">
               <label for="fName">Your name</label>
@@ -363,9 +363,9 @@
   <section id="checklist" aria-labelledby="check-h">
     <div class="wrap">
       <div class="section-head">
-        <div class="kicker">The checklist — locked until you unlock it</div>
+        <div class="kicker" id="checkKicker">The checklist — locked until you unlock it</div>
         <h2 id="check-h">10 things I check before I touch the budget.</h2>
-        <p>Below you can see all 10 titles — that's the preview. The actual checks, what “good” looks like, and the leak each one stops are locked. Enter your email in the form at the top and the full checklist opens instantly on this page. No email, no details — that's the trade.</p>
+        <p id="checkIntro">Below you can see all 10 titles — that's the preview. The actual checks, what “good” looks like, and the leak each one stops are locked. Enter your email in the form at the top and the full checklist opens instantly on this page — and stays open on this device every time you come back. No email, no details — that's the trade.</p>
       </div>
 
       <div class="gate-banner" id="checklistGate">
@@ -515,6 +515,13 @@
   var list = document.getElementById('checklistItems');
   var done = {};
   var unlocked = false;
+  var UNLOCK_KEY = 'mm-roofing-checklist-unlocked';
+  function rememberUnlock(){
+    try{ localStorage.setItem(UNLOCK_KEY, '1'); }catch(e){}
+  }
+  function wasUnlocked(){
+    try{ return localStorage.getItem(UNLOCK_KEY) === '1'; }catch(e){ return false; }
+  }
   function unlockChecklist(){
     if(unlocked) return;
     unlocked = true;
@@ -587,6 +594,7 @@
 
   function showSuccess(name, email, site, type, saved){
     unlockChecklist();
+    rememberUnlock();
     var success = document.getElementById('formSuccess');
     var title = document.getElementById('successTitle');
     var text = document.getElementById('successText');
@@ -677,6 +685,25 @@
       showSuccess(name, email, site, type, false);
     });
   });
+
+  // Returning visitor: if they unlocked the checklist before on this device,
+  // keep it open — after a refresh, tomorrow, or a month from now.
+  if(wasUnlocked()){
+    unlockChecklist();
+    var fcTitle = document.getElementById('formCardTitle');
+    if(fcTitle) fcTitle.textContent = '✓ Your checklist is unlocked';
+    var fcIntro = document.getElementById('formCardIntro');
+    if(fcIntro) fcIntro.textContent = 'You already unlocked this checklist on this device, so it stays open — today, next week, whenever you come back. No need to enter your email again.';
+    form.style.display = 'none';
+    var ck = document.getElementById('checkKicker');
+    if(ck) ck.textContent = 'The checklist — unlocked on this device';
+    var ci = document.getElementById('checkIntro');
+    if(ci) ci.textContent = 'You unlocked this checklist on a previous visit, so all 10 points are open below — the full checks, what “good” looks like, and the leak each one stops. Tick them off as you work through your account.';
+    document.getElementById('successTitle').textContent = 'Welcome back — your checklist is still unlocked ✓';
+    document.getElementById('successText').textContent = 'Scroll down and carry on with the 10 points, or download a copy to keep.';
+    document.getElementById('emailCopyBtn').href = 'mailto:hello.mofassel@gmail.com?subject=' + encodeURIComponent('Please send me the 10-Point Roofing Ads Checklist');
+    document.getElementById('formSuccess').classList.add('show');
+  }
 })();
 </script>
 </body>
